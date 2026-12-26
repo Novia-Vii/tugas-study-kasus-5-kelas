@@ -1,0 +1,163 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+
+// === 1. CLASS ORANG (BASE CLASS / KELAS INDUK) ===
+class Orang {
+protected:
+    std::string nama;
+    std::string alamat;
+
+public:
+    Orang(std::string nama, std::string alamat)
+        : nama(nama), alamat(alamat) {}
+
+    virtual void tampilkanInfo() const {
+        std::cout << "Nama   : " << this->nama << "\n";
+        std::cout << "Alamat : " << this->alamat << "\n";
+    }
+
+    std::string getNama() const { return this->nama; }
+};
+
+// === 2. CLASS CALON MAHASISWA (DERIVED CLASS / TURUNAN DARI ORANG) ===
+class CalonMahasiswa : public Orang {
+private:
+    std::string nisn;
+    std::string asalSekolah;
+    std::string nim; // Nomor Induk Mahasiswa
+    bool statusLulus;
+
+public:
+    CalonMahasiswa(std::string nama, std::string alamat, std::string nisn, std::string asalSekolah)
+        : Orang(nama, alamat), nisn(nisn), asalSekolah(asalSekolah), nim("BELUM ADA"), statusLulus(false) {}
+
+    void setNIM(std::string nimBaru) {
+        this->nim = nimBaru;
+        this->statusLulus = true;
+    }
+
+    std::string getNIM() const { return this->nim; }
+    bool isLulus() const { return this->statusLulus; }
+
+    // Overriding method dari class Orang
+    void tampilkanInfo() const override {
+        Orang::tampilkanInfo();
+        std::cout << "NISN         : " << this->nisn << "\n";
+        std::cout << "Asal Sekolah : " << this->asalSekolah << "\n";
+        std::cout << "Status Lulus : " << (this->statusLulus ? "Diterima" : "Proses Seleksi") << "\n";
+        std::cout << "NIM          : " << this->nim << "\n";
+    }
+};
+
+// === 3. CLASS PROGRAM STUDI ===
+class ProgramStudi {
+private:
+    std::string kodeProdi;
+    std::string namaProdi;
+    int kuota;
+
+public:
+    ProgramStudi(std::string kode, std::string nama, int kuota)
+        : kodeProdi(kode), namaProdi(nama), kuota(kuota) {}
+
+    std::string getNamaProdi() const { return this->namaProdi; }
+    std::string getKodeProdi() const { return this->kodeProdi; }
+
+    void tampilkanInfo() const {
+        std::cout << "Prodi: " << this->namaProdi << " (Kode: " << this->kodeProdi << ", Kuota: " << this->kuota << ")\n";
+    }
+};
+
+// === 4. CLASS PENDAFTARAN (TRANSAKSI / MENGHUBUNGKAN MAHASISWA & PRODI) ===
+class Pendaftaran {
+private:
+    CalonMahasiswa* mhs; // Relasi ke Objek CalonMahasiswa
+    ProgramStudi* prodi; // Relasi ke Objek ProgramStudi
+    std::string tanggalDaftar;
+
+public:
+    Pendaftaran(CalonMahasiswa& mhs, ProgramStudi& prodi, std::string tanggal)
+        : mhs(&mhs), prodi(&prodi), tanggalDaftar(tanggal) {}
+
+    void verifikasiKelulusan(std::string nimBaru) {
+        // Generate NIM dan ubah status lulus
+        this->mhs->setNIM(nimBaru);
+        std::cout << "[SUKSES] " << this->mhs->getNama() << " dinyatakan LULUS di " 
+                  << this->prodi->getNamaProdi() << " dengan NIM: " << nimBaru << ".\n";
+    }
+
+    void tampilkanDetailPendaftaran() const {
+        std::cout << "--- Detail Pendaftaran ---\n";
+        std::cout << "Tanggal Daftar : " << this->tanggalDaftar << "\n";
+        std::cout << "Pilihan Prodi  : " << this->prodi->getNamaProdi() << "\n";
+        this->mhs->tampilkanInfo();
+        std::cout << "--------------------------\n";
+    }
+};
+
+// === 5. CLASS SISTEM PMB (PENGELOLA / MANAGER SYSTEM) ===
+class SistemPMB {
+private:
+    std::vector<CalonMahasiswa*> daftarMahasiswa;
+    std::vector<ProgramStudi*> daftarProdi;
+
+public:
+    void tambahMahasiswa(CalonMahasiswa& mhs) {
+        this->daftarMahasiswa.push_back(&mhs);
+    }
+
+    void tambahProdi(ProgramStudi& prodi) {
+        this->daftarProdi.push_back(&prodi);
+    }
+
+    void tampilkanSemuaData() const {
+        std::cout << "==================================================\n";
+        std::cout << "       LAPORAN DATA MAHASISWA BARU (PMB)          \n";
+        std::cout << "==================================================\n";
+        for (size_t i = 0; i < this->daftarMahasiswa.size(); ++i) {
+            std::cout << "Mahasiswa ke-" << (i + 1) << ":\n";
+            this->daftarMahasiswa[i]->tampilkanInfo();
+            std::cout << "--------------------------------------------------\n";
+        }
+    }
+};
+
+// === PROGRAM UTAMA (MAIN) ===
+int main() {
+    std::cout << "==================================================\n";
+    std::cout << "   SIMULATOR SISTEM PMB & GENERATE NIM (OOP C++)  \n";
+    std::cout << "==================================================\n\n";
+
+    // 1. Inisialisasi Objek Program Studi
+    ProgramStudi prodi1("IF", "Teknik Informatika", 50);
+    ProgramStudi prodi2("SI", "Sistem Informasi", 40);
+
+    // 2. Inisialisasi Objek Calon Mahasiswa (Mewarisi sifat dari Class Orang)
+    CalonMahasiswa mhs1("Rizky Ramadhan", "Jl. Merdeka No. 10, Bandung", "00581923", "SMA Negeri 1 Bandung");
+    CalonMahasiswa mhs2("Dewi Lestari", "Jl. Dipati Ukur No. 5, Bandung", "00581924", "SMA Negeri 3 Cimahi");
+
+    // 3. Inisialisasi Sistem PMB & Daftarkan Objek
+    SistemPMB sistem;
+    sistem.tambahMahasiswa(mhs1);
+    sistem.tambahMahasiswa(mhs2);
+    sistem.tambahProdi(prodi1);
+    sistem.tambahProdi(prodi2);
+
+    // 4. Proses Pendaftaran Menggunakan Kelas Pendaftaran (Relasi Objek)
+    std::cout << "--- PROSES PENDAFTARAN & SELEKSI ---\n";
+    Pendaftaran daftar1(mhs1, prodi1, "06-12-2026");
+    Pendaftaran daftar2(mhs2, prodi2, "06-12-2026");
+
+    // Verifikasi dan Generate NIM untuk Mahasiswa yang Lulus
+    daftar1.verifikasiKelulusan("202611001"); // Format NIM: [Tahun][KodeProdi][NoUrut]
+    std::cout << "\n";
+    daftar2.verifikasiKelulusan("202612002");
+    std::cout << "\n";
+
+    // 5. Tampilkan Seluruh Rekapitulasi Data Melalui Sistem PMB
+    sistem.tampilkanSemuaData();
+
+    return 0;
+}
